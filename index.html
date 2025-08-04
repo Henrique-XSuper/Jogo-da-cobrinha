@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+ 
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Cobrinha Retrô</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body{
+            background-color: #000;
+            color: #f5f5f5;
+            font-family: 'Press Start 2P',cursive;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 2vh 2vw;
+            overflow: hidden;
+            min-height: 100vh;
+
+        }
+
+        .logo-container{
+            position: relative;
+            margin-bottom: 2rem;
+            padding: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            background: linear-gradient(180deg,#00ffcc1a 0%, #00ffcc00 100%);
+            border-bottom: 3px dashed #00ffcc80;
+            box-shadow: 0 0 20px #00ffcc99;
+        }
+
+        h1{
+            color: #f70b1e;
+            margin: 0.5rem 0;
+            font-size: 2.2rem;
+            text-shadow: 0 0 10px #ee0e0e,0 0 20px #7a0811,0 0 30px #ff3c00;
+            animation: neonPulse 1.5s infinite alternate;
+            letter-spacing: 5px;
+            font-family: 'VT323',monospace;
+            text-transform: uppercase;
+        }
+
+@keyframes neonPulse {
+            from {
+                /* Estado inicial da sombra do texto, com brilho menor. */
+                text-shadow: 0 0 5px #00ffcc, 0 0 10px #00ffcc, 0 0 15px #00ffcc;
+            }
+ 
+            to {
+                /* Estado final da sombra do texto, com brilho mais intenso e espalhado. */
+                text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ffcc, 0 0 30px #00ffcc, 0 0 40px #00ffcc;
+            }
+        }
+ 
+        /* Estilos para a imagem da cobra no logo */
+        .logo-container img {
+            width: 80px; /* Tamanho maior para o ícone da cobra. */
+            height: auto; /* Mantém a proporção da imagem. */
+            margin-top: 10px; /* Espaço entre o título e a imagem. */
+            filter: drop-shadow(0 0 8px #39ff14); /* Sombra neon verde para a cobra. */
+            animation: floatUpDown 2s infinite alternate ease-in-out; /* Efeito flutuante. */
+        }
+ 
+        /* Animação para o efeito flutuante da cobra */
+        @keyframes floatUpDown {
+            from {
+                transform: translateY(0px); /* Posição inicial (sem deslocamento vertical). */
+            }
+ 
+            to {
+                transform: translateY(-10px); /* Deslocamento de 10px para cima. */
+            }
+        }
+ 
+        /* Efeito de scanlines (linhas horizontais sutis) para simular uma tela CRT antiga. */
+        body::before {
+            content: ''; /* Conteúdo vazio para o pseudo-elemento. */
+            position: absolute; /* Posiciona o pseudo-elemento sobre todo o body. */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Cria um gradiente linear repetitivo que forma as scanlines.
+               São linhas pretas semi-transparentes de 1px, seguidas por 1px transparente. */
+            background: repeating-linear-gradient(
+                #00000022, /* Cor da linha (preto com 22% de opacidade) */
+                #00000022 1px, /* Linha de 1px */
+                transparent 1px, /* Início da área transparente */
+                transparent 2px /* Fim da área transparente (totalizando 2px de padrão) */
+            );
+            pointer-events: none; /* Garante que as scanlines não interfiram com cliques ou interações. */
+            z-index: 100; /* Garante que fique por cima de tudo para o efeito visual. */
+        }
+ 
+        /* Estilos para o botão "Play" e outros botões de controle. */
+        .game-button {
+            background-color: #00ffcc; /* Cor de fundo ciano neon. */
+            border: none; /* Sem borda padrão. */
+            border-radius: 15px; /* Bordas arredondadas. */
+            padding: 10px 20px; /* Espaçamento interno. */
+            margin: 1rem 0.5rem; /* Margem ajustada para ter espaço entre botões. */
+            cursor: pointer; /* Muda o cursor para indicar clicável. */
+            /* Transições suaves para cor de fundo, transformação e sombra. */
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            display: inline-flex; /* Permite alinhar imagem e texto dentro do botão. */
+            align-items: center; /* Alinha itens verticalmente ao centro. */
+            justify-content: center; /* Centraliza itens horizontalmente. */
+            box-shadow: 0 0 15px #00ffcc; /* Sombra neon para o botão. */
+            font-family: 'Press Start 2P', cursive; /* Aplica a fonte pixelada aos botões. */
+            font-size: 1rem; /* Tamanho da fonte. */
+            color: #000; /* Cor do texto (preto). */
+            text-transform: uppercase; /* Texto em maiúsculas. */
+        }
+ 
+        /* Estilos para a imagem dentro dos botões de jogo. */
+        .game-button img {
+            width: 40px; /* Tamanho da imagem. */
+            height: auto; /* Mantém a proporção. */
+            filter: drop-shadow(0 0 5px #00ffcc); /* Sombra neon para a imagem do botão. */
+            margin-right: 10px; /* Espaço entre imagem e texto do botão. */
+        }
+ 
+        /* Efeito de hover para os botões de jogo. */
+        .game-button:hover {
+            background-color: #00cfa5; /* Cor de fundo ligeiramente mais escura no hover. */
+            transform: scale(1.05); /* Aumenta ligeiramente o botão. */
+            box-shadow: 0 0 25px #00ffcc; /* Sombra mais intensa no hover. */
+        }
+ 
+        /* Estilos para o canvas do jogo. */
+        canvas {
+            background-color: #222; /* Fundo escuro para o canvas. */
+            border: 4px solid #00ffcc; /* Borda ciano neon. */
+            border-radius: 10px; /* Bordas arredondadas. */
+            margin: 1rem 0; /* Margem superior e inferior. */
+            max-width: 90%; /* Limita a largura máxima do canvas para responsividade. */
+            height: auto; /* Mantém a proporção da altura. */
+            aspect-ratio: 1280 / 500; /* Define a proporção de aspecto do canvas. */
+            /* Sombra externa e interna para o canvas, intensificando o efeito neon. */
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.7), inset 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+ 
+        /* Estilos para os labels do temporizador e contador de maçãs. */
+        #tempo_label,
+        #contador_label {
+            font-family: 'Press Start 2P', cursive; /* Aplica a fonte pixelada. */
+            display: none; /* Inicialmente ocultos, serão exibidos via JavaScript. */
+            color: #000; /* Cor do texto (preto). */
+            border-radius: 10px; /* Bordas arredondadas. */
+            padding: 10px 15px; /* Espaçamento interno. */
+            margin-top: 1.5rem; /* Margem superior. */
+            font-size: 0.85rem; /* Tamanho da fonte. */
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.7); /* Sombra neon. */
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Sombra de texto sutil. */
+            letter-spacing: 1px; /* Espaçamento entre letras. */
+            line-height: 1.4; /* Espaçamento entre linhas. */
+        }
+ 
+        /* Estilos específicos para o label do tempo. */
+        #tempo_label {
+            background-color: #ffcc00; /* Cor de fundo amarela/laranja. */
+            border: 3px solid #ff6600; /* Borda laranja. */
+            margin-right: 1rem; /* Espaço à direita para separar do contador de maçãs. */
+        }
+ 
+        /* Estilos para o label do contador de maçãs. */
+        #contador_label {
+            background-color: #ff0044; /* Cor de fundo vermelho/rosa. */
+            color: #fff; /* Cor do texto (branco). */
+            border-radius: 10px; /* Bordas arredondadas. */
+            padding: 8px 15px; /* Espaçamento interno. */
+            margin-top: 1rem; /* Margem superior. */
+            display: flex; /* Usa Flexbox para alinhar imagem e texto. */
+            align-items: center; /* Alinha itens verticalmente ao centro. */
+            justify-content: center; /* Centraliza itens horizontalmente. */
+            gap: 10px; /* Espaçamento entre a imagem e o texto. */
+            box-shadow: 0 0 10px rgba(255, 0, 68, 0.7); /* Sombra neon. */
+        }
+ 
+        /* Estilos para a imagem da maçã dentro do contador. */
+        #contador_label img {
+            width: 35px; /* Tamanho da imagem da maçã. */
+            filter: drop-shadow(0 0 5px #ff073a); /* Sombra neon para a maçã. */
+        }
+ 
+        /* Estilos para o texto do contador de maçãs. */
+        #contador_maca {
+            font-size: 1.2rem; /* Tamanho da fonte do número de maçãs. */
+        }
+ 
+        /* Estilos para a tela de início/fim de jogo (overlay). */
+        .game-overlay {
+            position: absolute; /* Posiciona a tela sobre todo o body. */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); /* Fundo preto semi-transparente. */
+            display: flex; /* Usa Flexbox para centralizar o conteúdo. */
+            flex-direction: column; /* Organiza os itens em coluna. */
+            align-items: center; /* Centraliza horizontalmente. */
+            justify-content: center; /* Centraliza verticalmente. */
+            z-index: 50; /* Abaixo das scanlines (z-index 100), mas acima do resto. */
+            font-family: 'Press Start 2P', cursive; /* Fonte pixelada. */
+            color: #fff; /* Cor do texto (branco). */
+        }
+ 
+        /* Estilos para o título dentro da tela de overlay. */
+        .game-overlay h2 {
+            font-size: 3rem; /* Tamanho da fonte grande. */
+            color: #00ffcc; /* Cor ciano neon. */
+            text-shadow: 0 0 15px #00ffcc; /* Sombra neon. */
+            margin-bottom: 2rem; /* Margem inferior. */
+            animation: neonPulse 1.5s infinite alternate; /* Animação de brilho neon. */
+        }
+ 
+        /* Estilos para os parágrafos de instrução dentro da tela de overlay. */
+        .game-overlay p {
+            font-size: 1.2rem; /* Tamanho da fonte. */
+            margin-bottom: 1.5rem; /* Margem inferior. */
+            color: #f5f5f5; /* Cor do texto. */
+            line-height: 1.5; /* Espaçamento entre linhas. */
+            max-width: 80%; /* Limita a largura para melhor legibilidade. */
+        }
+ 
+        /* Controles para mobile */
+        .mobile-controls {
+            display: none; /* Escondido por padrão, visível apenas em mobile via media query. */
+            margin-top: 2rem; /* Margem superior. */
+            width: 100%; /* Ocupa toda a largura. */
+            max-width: 300px; /* Limita a largura máxima. */
+            justify-content: center; /* Centraliza os botões. */
+            align-items: center; /* Alinha os botões verticalmente. */
+            flex-wrap: wrap; /* Permite que os botões quebrem a linha se não couberem. */
+            gap: 15px; /* Espaçamento entre os botões. */
+        }
+ 
+        /* Estilos para os botões de controle mobile (setas). */
+        .control-button {
+            background-color: #ffcc00; /* Cor de fundo amarela/laranja. */
+            border: 3px solid #ff6600; /* Borda laranja. */
+            border-radius: 50%; /* Torna o botão circular. */
+            width: 70px; /* Largura do botão. */
+            height: 70px; /* Altura do botão. */
+            display: flex; /* Usa Flexbox para centralizar o ícone da seta. */
+            align-items: center; /* Alinha verticalmente. */
+            justify-content: center; /* Centraliza horizontalmente. */
+            font-size: 1.8rem; /* Tamanho da fonte do ícone da seta. */
+            color: #000; /* Cor do ícone (preto). */
+            cursor: pointer; /* Muda o cursor. */
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.7); /* Sombra neon. */
+            transition: transform 0.1s; /* Transição suave para o efeito de clique. */
+        }
+ 
+        /* Efeito de clique/ativação para os botões de controle mobile. */
+        .control-button:active {
+            transform: scale(0.9); /* Diminui o botão para simular um clique. */
+            background-color: #ff6600; /* Muda a cor de fundo. */
+        }
+ 
+        /* Centraliza os botões de cima e baixo individualmente. */
+        .control-button.up, .control-button.down {
+            margin: 0 auto;
+        }
+        /* Alinha o botão esquerdo. */
+        .control-button.left {
+            margin-right: auto;
+        }
+        /* Alinha o botão direito. */
+        .control-button.right {
+            margin-left: auto;
+        }
+        /* Linha de botões de controle para mobile. */
+        .control-row {
+            display: flex;
+            justify-content: space-between; /* Espaço entre os botões. */
+            width: 100%;
+        }
+        /* Estilo específico para a segunda linha de controles (esquerda/direita). */
+        .control-row:nth-child(2) {
+            justify-content: center; /* Centraliza os botões. */
+            gap: 15px; /* Espaçamento entre eles. */
+        }
+
+    </style>
+</head>
+<body>
+ <div class="logo-container">
+    <h1>Jogo da Cobrinha</h1>
+    <img src="images/cobra.png" alt="cobra">
+    
+ </div>
+
+<div id="gameStartOverlay" class="game-overlay">
+    <h2> Bem Vindo </h2>
+    <p>Use as setas do Teclado para mover a cobrinha </p>
+    <p>Coma as maças para crescer e fazer mais pontos  </p>
+    <p>não bata na sua propria cauda</p>
+
+    <button id="startButton"class="game-button"> 
+        <img src="images/play.png" alt="play">Começar o Jogo
+    </button>
+</div>
+
+<canvas width="1280" height="500"></canvas>
+
+<div style="display: flex;margin-top: 1rem;">
+    <p id="tempo_label">Tempo de Jogo</p><br>
+    <span id="temporizador"></span>
+
+    <div id="contador_label">
+        <img src="images/maca.png" alt="maça">
+        <span id="contador_maca"></span>
+    </div>
+</div>
+
+<div class="mobile-controls">
+    <div class="control-row">
+        <button class="control-button up" data-direction="up">
+            &#9650;</button>
+    </div>
+
+    <div class="control-row">
+            <button class="control-button left" data-direction="left">&#9664;</button>
+            <button class="control-button right" data-direction="right">&#9654;</button>
+        </div>
+        <div class="control-row">
+            <button class="control-button down" data-direction="down">&#9660;</button>
+        </div>
+</div>
+
+
+
+<audio id="musica" loop>
+    <source src="cobrinha.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="somComer" src="eat.mp3"></audio>
+<audio id="somGameOver" src="gamerover.mp3"></audio>
+
+
+ <script>
+    // Obtém referências para os elementos HTML que serão manipulados pelo JavaScript.
+        var temporizador = document.querySelector("#temporizador"); // Span onde o tempo será exibido.
+        var contador = document.querySelector("#contador_maca"); // Span onde o contador de maçãs será exibido.
+        var tela = document.querySelector("canvas"); // O elemento canvas do jogo.
+        var desenhar = tela.getContext("2d"); // O contexto 2D do canvas para desenhar.
+        var gameStartOverlay = document.getElementById("gameStartOverlay"); // Overlay de início/fim de jogo
+        var startButton = document.getElementById("startButton"); // Botão de iniciar jogo no overlay
+
+        // Obtém a referência para o elemento de áudio da música de fundo.
+        var musica = document.getElementById("musica");
+        var somComer = document.getElementById("somComer");
+        var somGameOver = document.getElementById("somGameOver");
+
+
+        // Variáveis de configuração do jogo.
+        var dimensaoCobra = 20; // Tamanho de cada segmento da cobra e da maçã em pixels.
+        var taxaDeMovimento = 20; // Quanto a cobra se move em cada passo (igual à dimensão para movimento pixelado).
+        var corpo; // Array que armazenará as coordenadas (x, y) de cada segmento do corpo da cobra.
+        // Variáveis para o temporizador do jogo.
+        var tempoAtualMinutos, tempoAtualSegundos, temporizadorSegundos, temporizadorMinutos, cronometro, movimentacao;
+        // Variáveis para a pontuação e a maçã.
+        var macasColetadas, xMaca, yMaca;
+
+        // Objeto que armazena a direção atual da cobra. Inicialmente, a cobra se move para a direita.
+        var direcoes = { "esquerda": false, "cima": false, "direita": true, "baixo": false }
+        // Flags para controlar o estado da maçã e o crescimento do corpo da cobra.
+        var pegouMaca = false, aumentoCorpo = false;
+        var jogoAtivo = false; // Flag para controlar se o jogo está em andamento.
+
+        // Event listener para o botão de iniciar jogo
+        startButton.addEventListener('click', iniciarJogo);
+
+        // Função para iniciar o jogo. Chamada pelo botão "Play".
+        function iniciarJogo() {
+            if (jogoAtivo) return; // Impede múltiplos inícios
+
+            gameStartOverlay.style.display = "none"; // Esconde a tela de início
+            jogoAtivo = true;
+
+            // Reproduz a música de fundo e a reinicia para o começo.
+            musica.currentTime = 0;
+            musica.play();
+
+            // Reinicia as variáveis de jogo.
+            temporizadorSegundos = 0;
+            temporizadorMinutos = 0;
+            macasColetadas = 0;
+            temporizador.innerHTML = `00:00`; // Reseta a exibição do temporizador.
+            contador.innerHTML = macasColetadas; // Reseta a exibição do contador de maçãs.
+            document.getElementById("tempo_label").style.display = "block"; // Mostra o temporizador.
+            document.getElementById("contador_label").style.display = "flex"; // Mostra o contador de maçãs com flex.
+            // Define o corpo inicial da cobra (cabeça em (500,200), seguido de um segmento).
+            corpo = [500, 200, 480, 200];
+            gerarCoordenadaMaca(); // Gera a primeira maçã.
+            // Configura intervalos para o cronômetro (a cada 1 segundo) e para a movimentação da cobra (a cada 70ms).
+            cronometro = setInterval(iniciarTemporizador, 1000);
+            movimentacao = setInterval(movimentarCobra, 100);
+        }
+
+        // Função para finalizar o jogo.
+        function finalizarJogo() {
+            if (!jogoAtivo) return; // Evita finalizar jogo que não está ativo
+
+            jogoAtivo = false; // Define o jogo como inativo
+
+            // Pausa e reinicia a música.
+            musica.pause();
+            musica.currentTime = 0;
+
+            // Toca o som de game over
+            somGameOver.play();
+
+            // Limpa os intervalos de tempo para parar o jogo.
+            clearInterval(cronometro);
+            clearInterval(movimentacao);
+
+            // Exibe a tela de game over com as informações
+            gameStartOverlay.style.display = "flex";
+            gameStartOverlay.querySelector('h2').innerText = "Game Over!";
+            gameStartOverlay.querySelector('p').innerHTML = `
+                Você bateu em si mesmo!<br><br>
+                Tempo de Jogo: <strong>${tempoAtualMinutos}:${tempoAtualSegundos}</strong><br>
+                Maçãs Coletadas: <strong>${macasColetadas}</strong>
+            `;
+            startButton.innerHTML = `<img src="images/play.png" alt="play"> Jogar Novamente`;
+
+            document.getElementById("tempo_label").style.display = "none"; // Oculta o temporizador.
+            document.getElementById("contador_label").style.display = "none"; // Oculta o contador de maçãs.
+        }
+
+        // Função principal que controla a movimentação e o desenho da cobra.
+        function movimentarCobra() {
+            apagarFrame(); // Limpa o canvas.
+            desenharMaca(); // Redesenha a maçã.
+            if (aumentoCorpo) { // Se a cobra pegou uma maçã, aumenta seu corpo.
+                aumentoCorpo = false;
+                aumentarCorpo();
+            }
+            sincronizarCorpo(); // Atualiza as posições dos segmentos do corpo.
+            verificarDirecao(); // Move a cabeça da cobra de acordo com a direção.
+            // Desenha cada segmento da cobra.
+            for (var i = 0; i < corpo.length; i += 2) {
+                desenharCorpo(corpo[i], corpo[i + 1]);
+            }
+            testarColisaoCorpo(); // Verifica se a cobra colidiu com seu próprio corpo.
+            testarColisaoMaca(); // Verifica se a cobra colidiu com a maçã.
+        }
+
+        // Função para atualizar a posição da cabeça da cobra com base na direção atual.
+        function verificarDirecao() {
+            // Move a cabeça (corpo[0] para X, corpo[1] para Y) na direção ativa.
+            if (direcoes["esquerda"]) corpo[0] -= taxaDeMovimento;
+            else if (direcoes["cima"]) corpo[1] -= taxaDeMovimento;
+            else if (direcoes["direita"]) corpo[0] += taxaDeMovimento;
+            else if (direcoes["baixo"]) corpo[1] += taxaDeMovimento;
+
+            // Ajusta as coordenadas da cabeça para que a cobra "teleporte" para o lado oposto ao sair da tela.
+            corpo[0] = (corpo[0] + tela.width) % tela.width; // Para X (largura do canvas).
+            corpo[1] = (corpo[1] + tela.height) % tela.height; // Para Y (altura do canvas).
+        }
+
+        // Função para mudar a direção da cobra com base nas teclas pressionadas.
+        function mudarDirecao(evento) {
+            if (!jogoAtivo) return; // Só permite mudar direção se o jogo estiver ativo
+
+            let codigo = evento.keyCode; // Obtém o código da tecla pressionada.
+            // Mapeia as teclas WASD para as setas do teclado para maior flexibilidade.
+            if (codigo === 65) codigo = 37; // A -> Seta Esquerda
+            else if (codigo === 87) codigo = 38; // W -> Seta Cima
+            else if (codigo === 68) codigo = 39; // D -> Seta Direita
+            else if (codigo === 83) codigo = 40; // S -> Seta Baixo
+
+            // Altera a direção da cobra, impedindo movimentos na direção oposta (ex: não pode ir para a direita se estiver indo para a esquerda).
+            if (codigo === 37 && !direcoes["direita"]) direcoes = { "esquerda": true, "cima": false, "direita": false, "baixo": false };
+            if (codigo === 38 && !direcoes["baixo"]) direcoes = { "esquerda": false, "cima": true, "direita": false, "baixo": false };
+            if (codigo === 39 && !direcoes["esquerda"]) direcoes = { "esquerda": false, "cima": false, "direita": true, "baixo": false };
+            if (codigo === 40 && !direcoes["cima"]) direcoes = { "esquerda": false, "cima": false, "direita": false, "baixo": true };
+        }
+
+        // Função para testar se a cabeça da cobra colidiu com a maçã.
+        function testarColisaoMaca() {
+            // Se as coordenadas da cabeça da cobra são iguais às da maçã.
+            if (xMaca === corpo[0] && yMaca === corpo[1]) {
+                somComer.play(); // Toca o som de comer
+                gerarCoordenadaMaca(); // Gera uma nova maçã em um local aleatório.
+                contabilizarMaca(); // Aumenta a contagem de maçãs coletadas.
+                aumentoCorpo = true; // Ativa a flag para aumentar o corpo na próxima iteração.
+            }
+        }
+
+        // Função para testar se a cabeça da cobra colidiu com seu próprio corpo.
+        function testarColisaoCorpo() {
+            // Itera sobre os segmentos do corpo (começando do segundo segmento, índice 2).
+            for (var i = 2; i < corpo.length; i += 2) {
+                // Se as coordenadas da cabeça (corpo[0], corpo[1]) são iguais às de um segmento do corpo.
+                if (corpo[i] === corpo[0] && corpo[i + 1] === corpo[1]) {
+                    finalizarJogo(); // Chama a função para finalizar o jogo.
+                }
+            }
+        }
+
+        // Função para sincronizar o movimento do corpo da cobra, seguindo a cabeça.
+        function sincronizarCorpo() {
+            // Percorre o corpo da cobra de trás para frente.
+            for (var i = corpo.length - 1; i > 1; i -= 2) {
+                corpo[i] = corpo[i - 2]; // A coordenada Y do segmento atual recebe a Y do segmento anterior.
+                corpo[i - 1] = corpo[i - 3]; // A coordenada X do segmento atual recebe a X do segmento anterior.
+            }
+        }
+
+        // Função para aumentar o corpo da cobra.
+        function aumentarCorpo() {
+            var tamanho = corpo.length; // Obtém o tamanho atual do corpo.
+            // Adiciona as coordenadas do último segmento do corpo novamente, efetivamente aumentando-o.
+            corpo.push(corpo[tamanho - 2]); // Adiciona X do último segmento.
+            corpo.push(corpo[tamanho - 1]); // Adiciona Y do último segmento.
+        }
+
+        // Função para gerar uma nova coordenada aleatória para a maçã.
+        function gerarCoordenadaMaca() {
+            // Gera uma coordenada X aleatória, alinhada à grade do jogo.
+            xMaca = Math.floor(Math.random() * (tela.width / dimensaoCobra)) * dimensaoCobra;
+            // Gera uma coordenada Y aleatória, alinhada à grade do jogo.
+            yMaca = Math.floor(Math.random() * (tela.height / dimensaoCobra)) * dimensaoCobra;
+
+            // Verifica se a nova maçã foi gerada dentro da cobra
+            for (let i = 0; i < corpo.length; i += 2) {
+                if (xMaca === corpo[i] && yMaca === corpo[i + 1]) {
+                    gerarCoordenadaMaca(); // Se sim, gera novamente
+                    return;
+                }
+            }
+        }
+
+        // Função para contabilizar a maçã coletada e atualizar a exibição.
+        function contabilizarMaca() {
+            macasColetadas++; // Incrementa o contador de maçãs.
+            contador.innerHTML = macasColetadas; // Atualiza o texto no HTML.
+        }
+
+        // Função para desenhar um segmento do corpo da cobra.
+        function desenharCorpo(x, y) {
+            desenhar.fillStyle = "#39ff14"; // Cor verde neon para a cobra.
+            // Desenha um quadrado preenchido para representar o segmento.
+            desenhar.fillRect(x, y, dimensaoCobra, dimensaoCobra);
+            desenhar.strokeStyle = "#1a1a1a"; // Cor para a borda
+            desenhar.lineWidth = 1; // Espessura da borda
+            desenhar.strokeRect(x, y, dimensaoCobra, dimensaoCobra); // Desenha a borda
+        }
+
+        // Função para desenhar a maçã.
+        function desenharMaca() {
+            desenhar.fillStyle = "#ff073a"; // Cor vermelha para a maçã.
+            // Desenha um quadrado preenchido para representar a maçã.
+            desenhar.fillRect(xMaca, yMaca, dimensaoCobra, dimensaoCobra);
+            desenhar.strokeStyle = "#8B0000"; // Cor para a borda da maçã
+            desenhar.lineWidth = 1;
+            desenhar.strokeRect(xMaca, yMaca, dimensaoCobra, dimensaoCobra);
+        }
+
+        // Função para apagar o frame anterior (limpar o canvas).
+        function apagarFrame() {
+            desenhar.fillStyle = "#1a1a1a"; // Cor de fundo escura (quase preta).
+            // Preenche todo o canvas com a cor de fundo, limpando os desenhos anteriores.
+            desenhar.fillRect(0, 0, tela.width, tela.height);
+        }
+
+        // Função para iniciar e atualizar o temporizador do jogo.
+        function iniciarTemporizador() {
+            // Formata os segundos e minutos para terem sempre dois dígitos (ex: 01, 09).
+            tempoAtualSegundos = temporizadorSegundos <= 9 ? "0" + temporizadorSegundos : temporizadorSegundos;
+            tempoAtualMinutos = temporizadorMinutos <= 9 ? "0" + temporizadorMinutos : temporizadorMinutos;
+            // Atualiza o texto do temporizador no HTML.
+            temporizador.innerHTML = `${tempoAtualMinutos}:${tempoAtualSegundos}`;
+            temporizadorSegundos++; // Incrementa os segundos.
+            // Se os segundos chegam a 60, reinicia os segundos e incrementa os minutos.
+            if (temporizadorSegundos >= 60) {
+                temporizadorSegundos = 0;
+                temporizadorMinutos++;
+            }
+        }
+
+        // Adiciona um listener de evento para detectar quando uma tecla é pressionada e chamar a função 'mudarDirecao'.
+        document.onkeydown = mudarDirecao;
+
+        // Adiciona event listeners para os botões de controle mobile
+        document.querySelectorAll('.mobile-controls .control-button').forEach(button => {
+            button.addEventListener('click', (event) => {
+                const direction = event.target.dataset.direction;
+                if (!jogoAtivo) return;
+
+                if (direction === "left" && !direcoes["direita"]) direcoes = { "esquerda": true, "cima": false, "direita": false, "baixo": false };
+                else if (direction === "up" && !direcoes["baixo"]) direcoes = { "esquerda": false, "cima": true, "direita": false, "baixo": false };
+                else if (direction === "right" && !direcoes["esquerda"]) direcoes = { "esquerda": false, "cima": false, "direita": true, "baixo": false };
+                else if (direction === "down" && !direcoes["cima"]) direcoes = { "esquerda": false, "cima": false, "direita": false, "baixo": true };
+            });
+        });
+
+        // Inicializa a tela de game over no carregamento para que a tela de "Bem-vindo" apareça
+        window.onload = function() {
+            finalizarJogo(); // Chama para mostrar a tela inicial com a mensagem de bem-vindo
+            gameStartOverlay.querySelector('h2').innerText = "Bem-vindo!";
+            gameStartOverlay.querySelector('p').innerHTML = `
+                Use as setas do teclado (ou WASD) para mover a cobrinha.<br>
+                Coma as maçãs para crescer e fazer mais pontos.<br>
+                Não bata na sua própria cauda!
+            `;
+            startButton.innerHTML = `<img src="images/play.png" alt="play"> Começar Jogo`;
+        };
+    </script>
+</body>
+</htm
